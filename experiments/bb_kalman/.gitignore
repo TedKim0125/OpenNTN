@@ -1,0 +1,3 @@
+# Ignore locally generated simulation figures, tables, and npz caches
+# so running experiments locally never causes git pull conflicts.
+results/

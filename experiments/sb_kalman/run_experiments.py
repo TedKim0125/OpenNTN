@@ -698,6 +698,7 @@ def run_experiment_4_bb_kalman_small_mimo(
     batch_size: int,
     num_batches: int,
     seed: int,
+    results_dir: Optional[Path] = None,
 ) -> Dict[str, np.ndarray]:
     """Exp. 4: Paper 1 Block-Based (BB) Kalman verification on 2x2 dual-pol MIMO (NTN-CDL-C).
 
@@ -708,6 +709,8 @@ def run_experiment_4_bb_kalman_small_mimo(
     - Fig. 2: Block-length tradeoff (BER vs. B, NMSE vs. B, Runtime & Updates vs. B)
       across B in {1, 2, 4, 5, 8, 10, 20, 40, 50, 100} — reproducing Paper 1 Fig. 4.
     """
+    out_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     print("\n" + "=" * 76)
     print("Experiment 4: Paper 1 BB-Kalman Verification on 2x2 Dual-Pol MIMO (NTN-CDL-C)")
     print("=" * 76)
@@ -792,7 +795,7 @@ def run_experiment_4_bb_kalman_small_mimo(
         ax.grid(True, which="both", linestyle="--", alpha=0.45)
         ax.legend(fontsize=8.0)
     plt.tight_layout()
-    fig.savefig(RESULTS_DIR / "exp4_fig1_bb_vs_sb_ber_nmse.png", dpi=170)
+    fig.savefig(out_dir / "exp4_fig1_bb_vs_sb_ber_nmse.png", dpi=170)
     plt.close(fig)
 
     # --- Part B: Block-length sweep (Paper 1 Fig. 4 & runtime speedup) ---
@@ -877,7 +880,7 @@ def run_experiment_4_bb_kalman_small_mimo(
     fig.suptitle("Exp. 4: BB-Kalman Block-Length Tradeoff on 2x2 Dual-Pol MIMO (NTN-CDL-C, h = 500 km)",
                  fontsize=12.0, y=0.98)
     plt.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
-    fig.savefig(RESULTS_DIR / "exp4_fig2_block_length_tradeoff.png", dpi=170)
+    fig.savefig(out_dir / "exp4_fig2_block_length_tradeoff.png", dpi=170)
     plt.close(fig)
 
     out = {
@@ -905,6 +908,7 @@ def run_experiment_5_mmimo_random_bb_mse_vs_snr(
     num_drops: int,
     seed: int,
     snr_ref_db: float = 10.0,
+    results_dir: Optional[Path] = None,
 ) -> Dict[str, np.ndarray]:
     """Exp. 5: Paper 1 Fig. 5 (MSE vs. SNR) on OpenNTN random-topology mMIMO.
 
@@ -914,6 +918,8 @@ def run_experiment_5_mmimo_random_bb_mse_vs_snr(
     0.1% ephemeris-assisted residual Doppler, comparing SB-Kalman (B=1) against
     BB-Kalman (B=5, 10, 20, 40, 50, 100) across SNR = 0..20 dB.
     """
+    out_dir = Path(results_dir) if results_dir is not None else RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     n_t = upa_side * upa_side
     b_list = [1, 5, 10, 20, 40, 50, 100]
     print("\n" + "=" * 76)
@@ -1042,7 +1048,7 @@ def run_experiment_5_mmimo_random_bb_mse_vs_snr(
         fontsize=11.8, y=0.98,
     )
     plt.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
-    fig.savefig(RESULTS_DIR / "exp5_fig1_mmimo_random_mse_vs_snr.png", dpi=170)
+    fig.savefig(out_dir / "exp5_fig1_mmimo_random_mse_vs_snr.png", dpi=170)
     plt.close(fig)
 
     # ---- Statistics summary at SNR = snr_ref_db ----
@@ -1058,11 +1064,11 @@ def run_experiment_5_mmimo_random_bb_mse_vs_snr(
             "speedup_vs_sb": float(time_ms[1] / time_ms[B]),
         })
     keys = list(rows[0].keys())
-    with open(RESULTS_DIR / "exp5_statistics.csv", "w") as f:
+    with open(out_dir / "exp5_statistics.csv", "w") as f:
         f.write(",".join(keys) + "\n")
         for r in rows:
             f.write(",".join(str(r[k]) for k in keys) + "\n")
-    with open(RESULTS_DIR / "exp5_statistics.md", "w") as f:
+    with open(out_dir / "exp5_statistics.md", "w") as f:
         f.write(f"SNR = {snr_ref_db:.0f} dB, {upa_side}x{upa_side} UPA, SubUrban ({total_links} links)\n\n")
         f.write("| Block $B$ | Updates $F/B$ | NMSE mean | NMSE median | NMSE p95 | BER mean | Time (ms/frame) | Speedup |\n")
         f.write("|---|---|---|---|---|---|---|---|\n")
@@ -1071,7 +1077,7 @@ def run_experiment_5_mmimo_random_bb_mse_vs_snr(
                     f"{r['nmse_median']:.4f} | {r['nmse_p95']:.4f} | {r['ber_mean']:.2e} | "
                     f"{r['time_ms_per_frame']:.2f} | {r['speedup_vs_sb']:.1f}x |\n")
     print("\n  Exp. 5 Statistics @ SNR = %.0f dB:" % snr_ref_db)
-    print(open(RESULTS_DIR / "exp5_statistics.md").read())
+    print(open(out_dir / "exp5_statistics.md").read())
 
     out = {"snr_db": snr_arr, "ber_perfect_csi": ber_perf, "los": los_all}
     for B in b_list:
